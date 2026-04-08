@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MatruHeal</title>
+  <meta name="viewport" content="width=360, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- Welcome -->
+<section id="welcome" class="screen active welcome">
+  <img src="{{ url_for('static', filename='icon.jpeg') }}" class="icon">
+
+  <h1 class="app-title">MatruHeal</h1>
+
+  <p class="subtitle">
+    A safe space for new mothers’ emotional wellbeing
+  </p>
+
+  <button type="button" onclick="goTo('privacy')" class="primary-btn">
+    Start Screening
+  </button>
+
+  <p class="privacy-note">
+    Private • Confidential • Judgment-free
+  </p>
+</section>
+
+<!-- Privacy -->
+<section id="privacy" class="screen">
+  <h2>Your Privacy Matters</h2>
+  <p>You are always in control of your data.</p>
+
+  <button type="button" onclick="goTo('screening')">
+    Continue Anonymously
+  </button>
+
+  <button type="button" class="secondary" onclick="goTo('login')">
+    Continue & Share Details
+  </button>
+</section>
+
+<!-- Optional Login -->
+<section id="login" class="screen">
+  <h2>Optional Details</h2>
+
+  <input id="name" placeholder="Name (optional)">
+  <input id="contact" placeholder="Phone or Email (optional)">
+
+  <button type="button" onclick="goTo('screening')">
+    Continue to Screening
+  </button>
+</section>
+
+<!-- Screening -->
+<section id="screening" class="screen">
+  <h2>How have you been feeling?</h2>
+
+  <div class="question-card">
+    <p>I have felt overwhelmed or unable to cope since childbirth.</p>
+    <select id="q1">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I feel anxious or worried without a clear reason.</p>
+    <select id="q2">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I feel lonely or emotionally unsupported.</p>
+    <select id="q3">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I blame myself or feel guilty as a mother.</p>
+    <select id="q4">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I find it hard to enjoy daily activities.</p>
+    <select id="q5">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I feel pressure from family or society to be a perfect mother.</p>
+    <select id="q6">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I struggle to emotionally bond with my baby.</p>
+    <select id="q7">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I feel emotionally exhausted most days.</p>
+    <select id="q8">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I avoid sharing my feelings due to fear of judgment or stigma.</p>
+    <select id="q9">
+      <option value="0">Never</option>
+      <option value="1">Rarely</option>
+      <option value="2">Sometimes</option>
+      <option value="3">Often</option>
+      <option value="4">Always</option>
+    </select>
+  </div>
+
+  <div class="question-card">
+    <p>I feel hopeful about my emotional recovery.</p>
+    <select id="q10">
+      <option value="4">Always</option>
+      <option value="3">Often</option>
+      <option value="2">Sometimes</option>
+      <option value="1">Rarely</option>
+      <option value="0">Never</option>
+    </select>
+  </div>
+
+  <button type="button" onclick="submitScreening()">
+    View Result
+  </button>
+</section>
+
+<!-- Result -->
+<section id="result" class="screen">
+  <h2 id="riskText"></h2>
+
+  <p class="affirmation">
+    You’ve taken a brave first step.<br>
+    Your feelings matter, and your privacy is always protected.<br>
+    Any support you choose is offered without judgment and fully on your terms.
+  </p>
+
+  <button type="button" onclick="goTo('ngo')">
+    Chat Anonymously with NGO
+  </button>
+
+  <button
+    type="button"
+    id="followUpBtn"
+    class="secondary"
+    style="display:none;"
+    onclick="requestFollowUp()"
+  >
+    Request Follow-up Call / Session
+  </button>
+
+  <button type="button" class="link" onclick="goTo('welcome')">
+    Exit
+  </button>
+</section>
+
+<!-- NGO -->
+<section id="ngo" class="screen">
+  <h2>Anonymous Support</h2>
+
+  <!-- Shown ONLY for anonymous users -->
+  <div id="anonDistrictBox">
+    <select id="anonDistrict">
+      <option value="">Select District</option>
+      <option>Thiruvananthapuram</option>
+      <option>Kollam</option>
+      <option>Pathanamthitta</option>
+      <option>Alappuzha</option>
+      <option>Kottayam</option>
+      <option>Idukki</option>
+      <option>Ernakulam</option>
+      <option>Thrissur</option>
+      <option>Palakkad</option>
+      <option>Malappuram</option>
+      <option>Kozhikode</option>
+      <option>Wayanad</option>
+      <option>Kannur</option>
+      <option>Kasaragod</option>
+    </select>
+
+    <p class="privacy-note">
+      Used only for anonymous regional mental-health analysis.
+    </p>
+  </div>
+
+  <button type="button" onclick="requestAnonymousSupport()">
+    Start Anonymous Chat
+  </button>
+</section>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

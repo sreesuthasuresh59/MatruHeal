@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MatruHeal – NGO Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f4f8fc;
+      color: #1f2a44;
+    }
+
+    header {
+      background: #6faee8;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .container {
+      padding: 16px;
+    }
+
+    h3 {
+      margin: 24px 0 12px;
+      font-size: 18px;
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .label {
+      color: #6b7280;
+    }
+
+    /* Risk colors */
+    .risk-high { color: #c0392b; font-weight: 600; }
+    .risk-moderate { color: #d35400; font-weight: 600; }
+    .risk-low { color: #27ae60; font-weight: 600; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .badge-anon {
+      background: #e3eefb;
+      color: #1f2a44;
+    }
+
+    .badge-follow {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    /* Buttons */
+    .actions {
+      margin-top: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      background: #6faee8;
+      color: white;
+      font-size: 14px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #e3eefb;
+      color: #1f2a44;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background: #f1f6fb;
+      font-weight: 600;
+    }
+
+    .empty {
+      text-align: center;
+      color: #6b7280;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>MatruHeal – NGO Dashboard</h1>
+  <p>Anonymized maternal mental-health support • Kerala</p>
+</header>
+
+<div class="container">
+
+  <!-- 📊 DISTRICT ANALYTICS -->
+  <h3>District-wise Emotional Risk Summary</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>District</th>
+        <th style="color:green;">Low</th>
+        <th style="color:orange;">Moderate</th>
+        <th style="color:red;">High</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in summary %}
+      <tr>
+        <td>{{ d[0] }}</td>
+        <td>{{ d[1] }}</td>
+        <td>{{ d[2] }}</td>
+        <td>{{ d[3] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- 📋 INDIVIDUAL REQUESTS -->
+  <h3>Screening Requests</h3>
+
+  {% if rows|length == 0 %}
+    <div class="empty">
+      <p>No screening requests yet.</p>
+    </div>
+  {% endif %}
+
+  {% for row in rows %}
+    <div class="card">
+
+      <div class="row">
+        <span class="label">Screening ID</span>
+        <span>#{{ row[0] }}</span>
+      </div>
+
+      <div class="row">
+        <span class="label">Risk Level</span>
+        <span class="
+          {% if row[1] == 'High' %}risk-high
+          {% elif row[1] == 'Moderate' %}risk-moderate
+          {% else %}risk-low
+          {% endif %}
+        ">
+          {{ row[1] }}
+        </span>
+      </div>
+
+      <div class="row">
+        <span class="label">District</span>
+        <span>{{ row[2] or "Not shared" }}</span>
+      </div>
+
+      <div class="row">
+        <span class="label">Submitted</span>
+        <span>{{ row[7] }}</span>
+      </div>
+
+      {% if row[3] == 1 %}
+        <span class="badge badge-anon">Anonymous Chat Requested</span>
+      {% endif %}
+
+      {% if row[4] == 1 %}
+        <span class="badge badge-follow">Follow-up Requested</span>
+
+        <div class="row" style="margin-top:10px;">
+          <span class="label">Name</span>
+          <span>{{ row[5] }}</span>
+        </div>
+
+        <div class="row">
+          <span class="label">Contact</span>
+          <span>{{ row[6] }}</span>
+        </div>
+      {% endif %}
+
+      <div class="actions">
+        {% if row[3] == 1 %}
+          <button class="secondary">View Anonymous Chat</button>
+        {% endif %}
+
+        {% if row[4] == 1 %}
+          <button>Schedule Call / Video Session</button>
+        {% endif %}
+      </div>
+
+    </div>
+  {% endfor %}
+
+</div>
+
+</body>
+</html>

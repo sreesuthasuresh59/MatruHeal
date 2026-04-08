@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NGO Dashboard – MatruHeal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f4f8fc;
+      padding: 20px;
+    }
+
+    h2 {
+      margin-bottom: 16px;
+      color: #1f2a44;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef4fb;
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    em {
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+
+<h2>NGO Dashboard</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Risk</th>
+      <th>District</th>
+      <th>Name</th>
+      <th>Contact</th>
+      <th>Anon Chat</th>
+      <th>Follow-up</th>
+      <th>Submitted At</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <!-- ID -->
+      <td>{{ row[0] }}</td>
+
+      <!-- Risk with color -->
+      <td>
+        {% if row[1] == 'High' %}
+          <span style="color:red;font-weight:600;">High</span>
+        {% elif row[1] == 'Moderate' %}
+          <span style="color:orange;font-weight:600;">Moderate</span>
+        {% else %}
+          <span style="color:green;font-weight:600;">Low</span>
+        {% endif %}
+      </td>
+
+      <!-- District -->
+      <td>{{ row[2] or '-' }}</td>
+
+      <!-- Name -->
+      <td>
+        {% if row[5] %}
+          {{ row[5] }}
+        {% else %}
+          <em>Anonymous</em>
+        {% endif %}
+      </td>
+
+      <!-- Contact -->
+      <td>
+        {% if row[6] %}
+          {{ row[6] }}
+        {% else %}
+          <em>Not shared</em>
+        {% endif %}
+      </td>
+
+      <!-- Anonymous Support -->
+      <td>
+        {% if row[3] %}
+          ✅
+        {% else %}
+          —
+        {% endif %}
+      </td>
+
+      <!-- Follow-up -->
+      <td>
+        {% if row[4] %}
+          📞 Requested
+        {% else %}
+          —
+        {% endif %}
+      </td>
+
+      <!-- Time -->
+      <td>{{ row[7] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</body>
+</html>

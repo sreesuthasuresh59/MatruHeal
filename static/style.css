@@ -1,0 +1,151 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f4f8fc;
+  color: #2c2c2c;
+}
+
+/* Screen handling */
+.screen {
+  display: none;
+  padding: 24px 18px 40px;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* Welcome */
+.icon {
+  width: 140px;
+  display: block;
+  margin: 40px auto 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+
+p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #555;
+}
+
+/* Buttons */
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 14px;
+  border-radius: 14px;
+  border: none;
+  background: #6faee8;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #e3eefb;
+  color: #2c2c2c;
+}
+
+button.link {
+  background: none;
+  color: #6faee8;
+  margin-top: 18px;
+}
+
+/* Inputs */
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1px solid #d6e4f0;
+  font-size: 14px;
+  background: #fff;
+}
+
+/* Question cards (IMPORTANT PART) */
+.question-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+}
+
+.question-card p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1f2a44;
+}
+
+/* Result screen */
+#riskText {
+  font-size: 22px;
+  margin-bottom: 10px;
+  color: #1f2a44;
+}
+
+/* NGO screen */
+#ngo p {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #666;
+}
+
+/* Small animation (very subtle, like video) */
+button:active {
+  transform: scale(0.98);
+}
+/* Welcome screen specific alignment */
+.screen.active.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  text-align: center;
+}
+
+.app-title {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 8px 0 6px;
+  color: #1f2a44;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 6px auto 28px;
+  text-align: center;
+  max-width: 320px;
+}
+
+.primary-btn {
+  width: 85%;
+  max-width: 320px;
+  border-radius: 999px;
+}
+
+.privacy-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #8a8a8a;
+}
+
