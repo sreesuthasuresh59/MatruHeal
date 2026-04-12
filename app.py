@@ -220,7 +220,8 @@ def update_status(screening_id):
 # ===============================
 @app.route("/chat/<int:screening_id>")
 def chat_view(screening_id):
-    return render_template("chat.html")
+    sender = "ngo" if session.get("ngo_logged_in") else "user"
+    return render_template("chat.html", screening_id=screening_id, sender=sender)
 
 @app.route("/api/whoami")
 def whoami():
@@ -237,15 +238,15 @@ def get_messages(screening_id):
 
 @app.route("/api/chat/<int:screening_id>/send", methods=["POST"])
 def send_message(screening_id):
-    data = request.json
-    sender = data.get("sender", "user")
-    text = data.get("text")
+    data = request.get_json(silent=True) or {}
+    sender = "ngo" if session.get("ngo_logged_in") else "user"
+    text = (data.get("text") or "").strip()
     if not text:
         return jsonify({"error": "No text"}), 400
         
     cursor.execute("INSERT INTO messages (screening_id, sender, message_text) VALUES (%s, %s, %s)", (screening_id, sender, text))
     db.commit()
-    return jsonify({"status": "ok"})
+    return jsonify({"status": "ok", "sender": sender})
 
 
 # ===============================

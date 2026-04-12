@@ -1,36 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>MatruHeal – Chat</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
     body {
-      background: #f4f7f6;
+      background: #e5ddd5;
       font-family: Arial, sans-serif;
       margin: 0;
       display: flex;
       flex-direction: column;
       height: 100vh;
     }
+
     .chat-header {
-      background: #6faee8;
+      background: #0891c7;
       color: white;
       padding: 15px;
       display: flex;
       align-items: center;
     }
+
     .chat-header h2 {
       margin: 0;
       font-size: 18px;
     }
+
     .chat-header .back-btn {
       color: white;
       text-decoration: none;
       margin-right: 15px;
       font-size: 18px;
     }
+
     .chat-window {
       flex: 1;
       padding: 15px;
@@ -38,6 +43,7 @@
       display: flex;
       flex-direction: column;
     }
+
     .message {
       max-width: 75%;
       padding: 10px 14px;
@@ -48,14 +54,17 @@
       line-height: 1.4;
       word-wrap: break-word;
     }
+
     .message.mine {
       align-self: flex-end;
-      background: #e3eefb;
+      background: #dcf8c6;
     }
+
     .message.theirs {
       align-self: flex-start;
       background: white;
     }
+
     .timestamp {
       display: block;
       font-size: 11px;
@@ -63,23 +72,24 @@
       text-align: right;
       margin-top: 4px;
     }
+
     .chat-input {
       display: flex;
       padding: 10px;
-      background: white;
-      border-top: 1px solid #ddd;
+      background: #f0f0f0;
     }
+
     .chat-input input {
       flex: 1;
       padding: 12px;
-      border: 1px solid #ccc;
-      background: #f4f7f6;
+      border: none;
       border-radius: 20px;
       outline: none;
       font-size: 15px;
     }
+
     .chat-input button {
-      background: #6faee8;
+      background: #12618c;
       color: white;
       border: none;
       border-radius: 50%;
@@ -93,11 +103,16 @@
     }
   </style>
 </head>
+
 <body>
 
   <div class="chat-header">
-    <a href="#" id="backBtn" class="back-btn">&larr;</a>
-    <h2 id="chatHeading">Chat connecting...</h2>
+    {% if session.get('ngo_logged_in') %}
+    <a href="{{ url_for('ngo_dashboard') }}" class="back-btn">&larr;</a>
+    {% else %}
+    <a href="{{ url_for('home') }}" class="back-btn">&larr;</a>
+    {% endif %}
+    <h2>Chat #{{ screening_id }}</h2>
   </div>
 
   <div class="chat-window" id="chatWindow">
@@ -110,19 +125,8 @@
   </div>
 
   <script>
-    const screeningId = window.location.pathname.split('/').pop();
-    document.getElementById('chatHeading').innerText = "Chat #" + screeningId;
-    let senderRole = "user"; // default overriden by API
-    
-    fetch('/api/whoami')
-      .then(res => res.json())
-      .then(data => {
-        senderRole = data.role;
-        document.getElementById('backBtn').href = data.back_url;
-        loadMessages();
-        setInterval(loadMessages, 3000);
-      });
-
+    const screeningId = {{ screening_id }};
+    const senderRole = "{{ sender }}"; // 'user' or 'ngo'
     const chatWindow = document.getElementById('chatWindow');
     const chatText = document.getElementById('chatText');
 
@@ -152,21 +156,24 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sender: senderRole, text: text })
       })
-      .then(res => res.json())
-      .then(data => {
-        if (data.status === 'ok') {
-          chatText.value = '';
-          loadMessages();
-        }
-      });
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'ok') {
+            chatText.value = '';
+            loadMessages();
+          }
+        });
     }
 
-    chatText.addEventListener('keypress', function(e) {
+    chatText.addEventListener('keypress', function (e) {
       if (e.key === 'Enter') {
         sendMessage();
       }
     });
 
+    setInterval(loadMessages, 3000); // Poll every 3 seconds
+    loadMessages();
   </script>
 </body>
+
 </html>
