@@ -25,6 +25,9 @@
   <p class="privacy-note">
     Private • Confidential • Judgment-free
   </p>
+  <div style="margin-top: 20px;">
+    <a href="{{ url_for('ngo_login') }}" style="color:#6faee8; font-size:14px; text-decoration:none;">NGO Official Login</a>
+  </div>
 </section>
 
 <!-- Privacy -->
@@ -43,12 +46,30 @@
 
 <!-- Optional Login -->
 <section id="login" class="screen">
-  <h2>Optional Details</h2>
+  <h2>Share Details</h2>
 
   <input id="name" placeholder="Name (optional)">
-  <input id="contact" placeholder="Phone or Email (optional)">
+  <input id="contact" placeholder="Phone Number (Mandatory)" required>
+  <select id="identifiedDistrict" style="width:100%; padding:12px; border:1px solid #ccc; border-radius:8px; margin-bottom:15px; font-size:16px; box-sizing:border-box;">
+    <option value="">Select District (Optional)</option>
+    <option>Thiruvananthapuram</option>
+    <option>Kollam</option>
+    <option>Pathanamthitta</option>
+    <option>Alappuzha</option>
+    <option>Kottayam</option>
+    <option>Idukki</option>
+    <option>Ernakulam</option>
+    <option>Thrissur</option>
+    <option>Palakkad</option>
+    <option>Malappuram</option>
+    <option>Kozhikode</option>
+    <option>Wayanad</option>
+    <option>Kannur</option>
+    <option>Kasaragod</option>
+  </select>
+  <p id="loginError" style="color:red; display:none; font-size:14px; margin-top:-10px; margin-bottom:10px;">Phone number is required.</p>
 
-  <button type="button" onclick="goTo('screening')">
+  <button type="button" onclick="validateAndGoToScreening()">
     Continue to Screening
   </button>
 </section>
@@ -182,21 +203,62 @@
     Any support you choose is offered without judgment and fully on your terms.
   </p>
 
-  <button type="button" onclick="goTo('ngo')">
+  <button type="button" id="chatAnonBtn" onclick="goTo('ngo')">
     Chat Anonymously with NGO
   </button>
 
-  <button
-    type="button"
-    id="followUpBtn"
-    class="secondary"
-    style="display:none;"
-    onclick="requestFollowUp()"
-  >
-    Request Follow-up Call / Session
+  <button type="button" id="chatIdentifiedBtn" style="display:none;" onclick="startIdentifiedChat()">
+    Chat with NGO
   </button>
 
-  <button type="button" class="link" onclick="goTo('welcome')">
+  <button type="button" id="switchIdentifiedBtn" class="secondary" style="margin-top:10px;" onclick="showSwitchForm()">
+    Switch to Identified Mode for a Follow-up Call
+  </button>
+
+  <div id="switchForm" style="display:none; text-align:left; background:white; padding:15px; border-radius:10px; margin-top:20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+    <p class="privacy-note" style="color:#d35400; font-weight:bold; margin-bottom:15px;">
+      Trust us. Your identity and contact details are kept strictly confidential and are only shared with a trusted NGO professional to provide you with the support you need.
+    </p>
+    <input id="switchName" placeholder="Name (Optional)" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box;">
+    <input id="switchContact" placeholder="Phone Number (Mandatory)" type="tel" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box;" required>
+    <select id="switchDistrict" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box; font-size:14px; background:white;">
+      <option value="">Select District (Optional)</option>
+      <option>Thiruvananthapuram</option>
+      <option>Kollam</option>
+      <option>Pathanamthitta</option>
+      <option>Alappuzha</option>
+      <option>Kottayam</option>
+      <option>Idukki</option>
+      <option>Ernakulam</option>
+      <option>Thrissur</option>
+      <option>Palakkad</option>
+      <option>Malappuram</option>
+      <option>Kozhikode</option>
+      <option>Wayanad</option>
+      <option>Kannur</option>
+      <option>Kasaragod</option>
+    </select>
+    <label for="switchPreferredTime" style="display:block; margin-bottom:5px; font-weight:bold; color:#555;">Preferred Time for Call:</label>
+    <input type="datetime-local" id="switchPreferredTime" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box;" required>
+    <p id="switchError" style="color:red; display:none; font-size:14px; margin-top:-5px; margin-bottom:10px;">Phone number is required.</p>
+    <button type="button" onclick="submitSwitch()" style="width:100%; padding:10px; background:#6faee8; color:white; border:none; border-radius:8px;">Submit & Request Follow-up</button>
+  </div>
+
+  <div id="followUpContainer" style="display:none; margin-top:20px; text-align:left; background:white; padding:15px; border-radius:10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+    <label for="identifiedPreferredTime" style="display:block; margin-bottom:5px; font-weight:bold; color:#555;">Preferred Time for Call:</label>
+    <input type="datetime-local" id="identifiedPreferredTime" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box;" required>
+    <button
+      type="button"
+      id="followUpBtn"
+      class="secondary"
+      style="width:100%; background: #27ae60; color:white;"
+      onclick="requestFollowUp()"
+    >
+      Request Follow-up Call
+    </button>
+  </div>
+
+  <button type="button" class="link" onclick="goTo('welcome')" style="margin-top:15px;">
     Exit
   </button>
 </section>

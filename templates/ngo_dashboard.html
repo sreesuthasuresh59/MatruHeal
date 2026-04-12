@@ -106,6 +106,47 @@
       color: #1f2a44;
     }
 
+    .btn-link {
+      display: inline-block;
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      background: #6faee8;
+      color: white;
+      font-size: 14px;
+      margin-top: 8px;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    .btn-link.secondary {
+      background: #e3eefb;
+      color: #1f2a44;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: #e3eefb;
+      color: #1f2a44;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tab.active {
+      background: #6faee8;
+      color: white;
+    }
+
     /* Table */
     table {
       width: 100%;
@@ -141,6 +182,7 @@
 <header>
   <h1>MatruHeal – NGO Dashboard</h1>
   <p>Anonymized maternal mental-health support • Kerala</p>
+  <a href="{{ url_for('ngo_logout') }}" style="color:white; font-size:14px; text-decoration:underline; display:inline-block; margin-top:10px;">Logout</a>
 </header>
 
 <div class="container">
@@ -172,6 +214,12 @@
   <!-- 📋 INDIVIDUAL REQUESTS -->
   <h3>Screening Requests</h3>
 
+  <div class="tabs">
+    <button class="tab active" onclick="filterRequests('Open', this)">Pending</button>
+    <button class="tab" onclick="filterRequests('Resolved', this)">Resolved</button>
+    <button class="tab" onclick="filterRequests('All', this)">All</button>
+  </div>
+
   {% if rows|length == 0 %}
     <div class="empty">
       <p>No screening requests yet.</p>
@@ -179,7 +227,7 @@
   {% endif %}
 
   {% for row in rows %}
-    <div class="card">
+    <div class="card request-card" data-status="{{ row[8] }}">
 
       <div class="row">
         <span class="label">Screening ID</span>
@@ -208,6 +256,11 @@
         <span>{{ row[7] }}</span>
       </div>
 
+      <div class="row">
+        <span class="label">Status</span>
+        <span style="font-weight:bold; {% if row[8] == 'Resolved' %}color:green;{% else %}color:#d35400;{% endif %}">{{ row[8] }}</span>
+      </div>
+
       {% if row[3] == 1 %}
         <span class="badge badge-anon">Anonymous Chat Requested</span>
       {% endif %}
@@ -224,15 +277,26 @@
           <span class="label">Contact</span>
           <span>{{ row[6] }}</span>
         </div>
+
+        {% if row[9] %}
+        <div class="row">
+          <span class="label">Preferred Time</span>
+          <span style="font-weight:bold; color:#16a085;">{{ row[9] }}</span>
+        </div>
+        {% endif %}
       {% endif %}
 
       <div class="actions">
         {% if row[3] == 1 %}
-          <button class="secondary">View Anonymous Chat</button>
+          <a href="/chat/{{ row[0] }}" class="btn-link secondary">View Anonymous Chat</a>
         {% endif %}
 
         {% if row[4] == 1 %}
-          <button>Schedule Call / Video Session</button>
+          <button onclick="triggerCall('{{ row[6] }}')">Call Now</button>
+        {% endif %}
+
+        {% if row[8] != 'Resolved' %}
+          <button onclick="markResolved({{ row[0] }})" class="secondary" style="margin-top:10px; background:#e8f4ec; color:#27ae60;">Mark as Resolved</button>
         {% endif %}
       </div>
 
@@ -241,5 +305,60 @@
 
 </div>
 
+<script>
+  function filterRequests(status, btnElement) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btnElement.classList.add('active');
+    
+    const cards = document.querySelectorAll('.request-card');
+    cards.forEach(card => {
+      const cardStatus = card.getAttribute('data-status');
+      if (status === 'All' || cardStatus === status) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    // Check if any visible cards exist to optionally show Empty state, but skipping for simplicity
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const pendingTab = document.querySelector('.tab');
+    if(pendingTab) pendingTab.click(); 
+  });
+
+  function markResolved(id) {
+    if(!confirm("Mark this case as resolved?")) return;
+    fetch("/update-status/" + id, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "Resolved" })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if(data.status === 'ok') location.reload();
+    });
+  }
+
+  function triggerCall(userNumber) {
+    if(!confirm("Initiate call to User via Twilio?")) return;
+    
+    fetch("/trigger-call", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_phone: userNumber })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if(data.status === 'ok') alert("Call initiated! Your phone will ring shortly.");
+      else alert("Error: " + data.error);
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Failed to initiate call.");
+    });
+  }
+</script>
 </body>
 </html>

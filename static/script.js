@@ -11,6 +11,18 @@ function goTo(screenId) {
   }
 }
 
+// 🔹 Validate identified login before screening
+function validateAndGoToScreening() {
+  const contact = document.getElementById("contact").value.trim();
+  const errorMsg = document.getElementById("loginError");
+  if (!contact) {
+    errorMsg.style.display = "block";
+  } else {
+    errorMsg.style.display = "none";
+    goTo('screening');
+  }
+}
+
 // 🔹 Submit screening + send to backend
 function submitScreening() {
 
@@ -18,7 +30,7 @@ function submitScreening() {
   const data = {
     name: document.getElementById("name")?.value || null,
     contact: document.getElementById("contact")?.value || null,
-    district: document.getElementById("district")?.value || null,
+    district: document.getElementById("identifiedDistrict")?.value || null,
 
     q1: +document.getElementById("q1").value,
     q2: +document.getElementById("q2").value,
@@ -41,19 +53,29 @@ function submitScreening() {
     .then(res => {
       document.getElementById("riskText").innerText =
         "Your emotional risk level is: " + res.risk;
+        
+      window.currentScreeningId = res.screening_id;
 
       const hasDetails = data.name || data.contact;
 
-      // 🔹 Follow-up button (identified users only)
-      const followUpBtn = document.getElementById("followUpBtn");
-      if (followUpBtn) {
-        followUpBtn.style.display = hasDetails ? "block" : "none";
-      }
+      const followUpContainer = document.getElementById("followUpContainer");
+      const chatAnonBtn = document.getElementById("chatAnonBtn");
+      const chatIdentifiedBtn = document.getElementById("chatIdentifiedBtn");
+      const switchIdentifiedBtn = document.getElementById("switchIdentifiedBtn");
+      const anonDistrictBox = document.getElementById("anonDistrictBox");
 
-      // 🔹 District selector for anonymous users ONLY
-      const anonBox = document.getElementById("anonDistrictBox");
-      if (anonBox) {
-        anonBox.style.display = hasDetails ? "none" : "block";
+      if (hasDetails) {
+        if(followUpContainer) followUpContainer.style.display = "block";
+        if(chatAnonBtn) chatAnonBtn.style.display = "none";
+        if(switchIdentifiedBtn) switchIdentifiedBtn.style.display = "none";
+        if(chatIdentifiedBtn) chatIdentifiedBtn.style.display = "inline-block";
+        if(anonDistrictBox) anonDistrictBox.style.display = "none";
+      } else {
+        if(followUpContainer) followUpContainer.style.display = "none";
+        if(chatAnonBtn) chatAnonBtn.style.display = "inline-block";
+        if(switchIdentifiedBtn) switchIdentifiedBtn.style.display = "inline-block";
+        if(chatIdentifiedBtn) chatIdentifiedBtn.style.display = "none";
+        if(anonDistrictBox) anonDistrictBox.style.display = "block";
       }
 
       goTo("result");
@@ -66,8 +88,16 @@ function submitScreening() {
 
 // 🔹 Request follow-up call/session (identified users)
 function requestFollowUp() {
+  const preferredTime = document.getElementById("identifiedPreferredTime").value;
+  if (!preferredTime) {
+    alert("Please select a preferred time for the call.");
+    return;
+  }
+  
   fetch("/request-followup", {
-    method: "POST"
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ screening_id: window.currentScreeningId, preferred_time: preferredTime })
   })
     .then(res => res.json())
     .then(() => {
@@ -77,6 +107,48 @@ function requestFollowUp() {
       console.error(err);
       alert("Unable to send request. Please try again.");
     });
+}
+
+// 🔹 Switch to Identified Mode functions
+function showSwitchForm() {
+  document.getElementById("chatAnonBtn").style.display = "none";
+  document.getElementById("switchIdentifiedBtn").style.display = "none";
+  document.getElementById("switchForm").style.display = "block";
+}
+
+function submitSwitch() {
+  const name = document.getElementById("switchName").value.trim();
+  const contact = document.getElementById("switchContact").value.trim();
+  const district = document.getElementById("switchDistrict")?.value || null;
+  const preferredTime = document.getElementById("switchPreferredTime").value;
+  const errorMsg = document.getElementById("switchError");
+
+  if (!contact) {
+    errorMsg.style.display = "block";
+    return;
+  }
+  if (!preferredTime) {
+    alert("Please select a preferred time for the call.");
+    return;
+  }
+  errorMsg.style.display = "none";
+
+  fetch("/update-details", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ screening_id: window.currentScreeningId, name: name, contact: contact, district: district, preferred_time: preferredTime })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === 'ok') {
+         // After saving, act like identified user submitting follow-up
+         document.getElementById("switchForm").style.display = "none";
+         const followUpContainer = document.getElementById("followUpContainer");
+         if(followUpContainer) followUpContainer.style.display = "block";
+         alert("Thank you. Your details are securely saved. You can now request a follow-up call.");
+      }
+    })
+    .catch(err => console.error(err));
 }
 
 // 🔹 Request anonymous NGO support (district REQUIRED here)
@@ -91,14 +163,31 @@ function requestAnonymousSupport() {
   fetch("/request-anonymous-support", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ district })
+    body: JSON.stringify({ district: district, screening_id: window.currentScreeningId })
   })
     .then(res => res.json())
     .then(() => {
-      alert("You are now connected anonymously. An NGO volunteer will respond soon.");
+      window.location.href = "/chat/" + window.currentScreeningId;
     })
     .catch(err => {
       console.error(err);
       alert("Unable to start anonymous chat. Please try again.");
+    });
+}
+
+// 🔹 Start identified chat
+function startIdentifiedChat() {
+  fetch("/request-anonymous-support", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ screening_id: window.currentScreeningId })
+  })
+    .then(res => res.json())
+    .then(() => {
+      window.location.href = "/chat/" + window.currentScreeningId;
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Unable to start chat. Please try again.");
     });
 }
